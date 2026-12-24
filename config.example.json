@@ -1,0 +1,70 @@
+{
+  "discord": {
+    "appId": "",
+    "largeImageKey": "orcaslicer",
+    "largeImageText": "OrcaSlicer {version}",
+    "smallImageKey": "",
+    "smallImageText": "",
+    "buttons": []
+  },
+  "pollIntervalMs": 5000,
+  "logTailBytes": 262144,
+  "printerStaleSeconds": 90,
+  "slicingTimeoutSeconds": 300,
+  "activityType": 0,
+  "preferPrinterWhenPrinting": true,
+  "showWhenIdle": false,
+  "timestampMode": "process-start",
+  "useCountdownWhenPrinting": true,
+  "privacy": {
+    "hideProjectName": false,
+    "hidePrinterTelemetry": false
+  },
+  "orcaslicer": {
+    "configDir": "~/.config/OrcaSlicer",
+    "logDir": "~/.config/OrcaSlicer/log",
+    "backupBaseDir": ""
+  },
+  "templates": {
+    "printing": {
+      "details": "Printing: {job}",
+      "state": "{percent}% · Layer {layer}/{totalLayers} · {remaining}",
+      "smallImageText": "{printer} · {nozzleTemp}°C/{bedTemp}°C · {filament}"
+    },
+    "paused": {
+      "details": "Paused: {job}",
+      "state": "{percent}% · Layer {layer}/{totalLayers}",
+      "smallImageText": "{printer} · Paused"
+    },
+    "preparing": {
+      "details": "Preparing print: {job}",
+      "state": "{printer} · {nozzleTemp}°C/{bedTemp}°C",
+      "smallImageText": "{printer} · Preparing"
+    },
+    "slicing": {
+      "details": "Slicing {project}",
+      "state": "{printer} · {layerHeight}mm · {filament}",
+      "smallImageText": "OrcaSlicer {version}"
+    },
+    "sliced": {
+      "details": "{project}",
+      "state": "{printer} · Est. {estTime} · {estWeight}g {filament}",
+      "smallImageText": "Sliced · {layerHeight}mm · {estLayers} layers"
+    },
+    "editing": {
+      "details": "Editing {project}",
+      "state": "{printer} · {layerHeight}mm {filament}",
+      "smallImageText": "OrcaSlicer {version}"
+    },
+    "idle": {
+      "details": "OrcaSlicer {version}",
+      "state": "{printer} · Idle",
+      "smallImageText": ""
+    },
+    "appClosed": {
+      "details": "OrcaSlicer",
+      "state": "Not running",
+      "smallImageText": ""
+    }
+  }
+}
