@@ -39,18 +39,18 @@ const DEFAULT_CONFIG = {
   },
   templates: {
     printing: {
-      details: 'Printing: {job}',
+      details: 'Printing on {printer}',
       state: '{percent}% · Layer {layer}/{totalLayers} · {remaining}',
       smallImageText: '{printer} · {nozzleTemp}°C/{bedTemp}°C · {filament}',
     },
     paused: {
-      details: 'Paused: {job}',
+      details: 'Paused on {printer}',
       state: '{percent}% · Layer {layer}/{totalLayers}',
       smallImageText: '{printer} · Paused',
     },
     preparing: {
-      details: 'Preparing print: {job}',
-      state: '{printer} · {nozzleTemp}°C/{bedTemp}°C',
+      details: 'Preparing {printer}',
+      state: '{nozzleTemp}°C/{bedTemp}°C · {filament}',
       smallImageText: '{printer} · Preparing',
     },
     slicing: {

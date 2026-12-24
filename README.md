@@ -4,7 +4,7 @@ Unofficial **Discord Rich Presence** for **OrcaSlicer** on Linux — shows what 
 
 ```text
 Playing OrcaSlicer
-Printing: benchy_v2
+Printing on Bambu Lab P2S
 69% · Layer 166/288 · 55m left
 ⏱ 54:42 left
 ```
