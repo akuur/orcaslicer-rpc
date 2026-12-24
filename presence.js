@@ -990,7 +990,7 @@ function buildActivity(snapshot, cfg, daemonStartMs, lastEndSecRef) {
     activity.assets = assets;
   }
 
-  // Timestamps
+  // Timestamps (Discord IPC expects Unix milliseconds)
   if (
     snapshot.mode === 'printing' &&
     cfg.useCountdownWhenPrinting &&
@@ -1005,15 +1005,15 @@ function buildActivity(snapshot, cfg, daemonStartMs, lastEndSecRef) {
     if (!lastEndSecRef.value || Math.abs(targetEndSec - lastEndSecRef.value) > 75) {
       lastEndSecRef.value = targetEndSec;
     }
-    activity.timestamps = { end: lastEndSecRef.value };
+    activity.timestamps = { end: lastEndSecRef.value * 1000 };
   } else {
     lastEndSecRef.value = null;
     if (snapshot.mode === 'slicing' && snapshot.log && snapshot.log.slicingStartMs) {
-      activity.timestamps = { start: Math.floor(snapshot.log.slicingStartMs / 1000) };
+      activity.timestamps = { start: Math.floor(snapshot.log.slicingStartMs) };
     } else if (cfg.timestampMode === 'process-start' && snapshot.proc && snapshot.proc.startTimeMs) {
-      activity.timestamps = { start: Math.floor(snapshot.proc.startTimeMs / 1000) };
+      activity.timestamps = { start: Math.floor(snapshot.proc.startTimeMs) };
     } else if (cfg.timestampMode === 'daemon-start') {
-      activity.timestamps = { start: Math.floor(daemonStartMs / 1000) };
+      activity.timestamps = { start: Math.floor(daemonStartMs) };
     }
   }
 
@@ -1084,6 +1084,8 @@ class DiscordIpcClient {
     this.connecting = false;
     this.recvBuf = Buffer.alloc(0);
     this.lastActivityJson = null;
+    this.warnedMissingAsset = false;
+    this.lastSentLargeImage = null;
     this.onReady = null;
     this.onClose = null;
   }
@@ -1169,6 +1171,21 @@ class DiscordIpcClient {
           const user = msg.data && msg.data.user ? msg.data.user.username : 'unknown';
           this.onLog(`Discord RPC ready (user: ${user})`);
           if (this.onReady) this.onReady();
+        } else if (msg && msg.cmd === 'SET_ACTIVITY') {
+          if (msg.evt === 'ERROR') {
+            this.onLog(`SET_ACTIVITY rejected: ${msg.data ? msg.data.message || JSON.stringify(msg.data) : body}`);
+          } else if (msg.data) {
+            const label = [msg.data.details, msg.data.state].filter(Boolean).join(' | ');
+            this.onLog(`Presence updated: ${msg.data.name || 'OrcaSlicer'}${label ? ' — ' + label : ''}`);
+            if (
+              this.lastSentLargeImage &&
+              !(msg.data.assets && msg.data.assets.large_image) &&
+              !this.warnedMissingAsset
+            ) {
+              this.warnedMissingAsset = true;
+              this.onLog(`Warning: Discord ignored large_image "${this.lastSentLargeImage}" (upload it in Developer Portal → Rich Presence → Art Assets)`);
+            }
+          }
         } else if (msg && msg.evt === 'ERROR') {
           this.onLog(`Discord RPC error: ${msg.data ? msg.data.message || JSON.stringify(msg.data) : body}`);
         }
@@ -1190,6 +1207,8 @@ class DiscordIpcClient {
     if (!this.isConnected()) return false;
     const json = JSON.stringify(activity);
     if (!force && json === this.lastActivityJson) return true;
+    this.lastSentLargeImage =
+      activity && activity.assets && activity.assets.large_image ? activity.assets.large_image : null;
     const ok = this.sendRaw(IPC_OP.FRAME, {
       cmd: 'SET_ACTIVITY',
       args: {
